@@ -50,8 +50,8 @@ public class UserEntity {
     @JoinColumn(name = "address_id", referencedColumnName = "id")
     private AddressEntity address;
 
-    @OneToMany(mappedBy = "user")
-    private Set<BankBookEntity> bankBooks = new HashSet<>();
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<BankBookEntity> bankBooks;
 
     @ToString.Exclude
     @ManyToMany

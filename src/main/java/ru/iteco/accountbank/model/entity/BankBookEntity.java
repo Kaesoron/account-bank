@@ -10,6 +10,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -33,6 +35,7 @@ public class BankBookEntity {
     private Integer id;
 
     @Column(name = "number", nullable = false)
+    @NotNull
     private String number;
 
     @Column(name = "amount", nullable = false)
@@ -40,11 +43,13 @@ public class BankBookEntity {
 
     @ManyToOne
     @JoinColumn(name = "currency_id")
+    @NotNull
     private CurrencyEntity currency;
 
     @ToString.Exclude
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @NotNull
     private UserEntity user;
 
 }
