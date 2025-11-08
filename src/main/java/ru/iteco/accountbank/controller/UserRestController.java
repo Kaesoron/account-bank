@@ -5,6 +5,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.iteco.accountbank.model.UserDto;
 import ru.iteco.accountbank.service.UserService;
+
+import javax.validation.groups.Default;
 
 @RestController
 @RequestMapping("/rest/user")
@@ -34,26 +37,35 @@ public class UserRestController {
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getUserById(@PathVariable Integer id) {
         UserDto userDto = userService.getById(id);
-        ResponseCookie userId = ResponseCookie.from("userId", userDto.getId().toString()).maxAge(600).secure(true).build();
+        ResponseCookie userIdCookie = ResponseCookie.from("userId", userDto.getId().toString())
+                .maxAge(600)
+                .secure(true)
+                .build();
         return ResponseEntity
-                .status(HttpStatus.OK)
-                .header(HttpHeaders.SET_COOKIE, userId.toString())
+                .ok()
+                .header(HttpHeaders.SET_COOKIE, userIdCookie.toString())
                 .body(userDto);
     }
 
+    // Создание пользователя — валидация группы Create
     @PostMapping
-    public ResponseEntity<UserDto> createUser(@RequestBody UserDto userDto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(userDto));
+    public ResponseEntity<UserDto> createUser(
+            @Validated({UserDto.Create.class, Default.class}) @RequestBody UserDto userDto) {
+        UserDto createdUser = userService.create(userDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
     }
 
+    // Обновление пользователя — валидация группы Update
     @PutMapping
-    public UserDto updateUser(@RequestBody UserDto userDto) {
-        return userService.update(userDto);
+    public ResponseEntity<UserDto> updateUser(
+            @Validated({UserDto.Update.class, Default.class}) @RequestBody UserDto userDto) {
+        UserDto updatedUser = userService.update(userDto);
+        return ResponseEntity.ok(updatedUser);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteUser(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
         userService.delete(id);
+        return ResponseEntity.noContent().build();
     }
-
 }
