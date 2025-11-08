@@ -8,29 +8,28 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import ru.iteco.accountbank.model.ExternalInfo;
+import ru.iteco.accountbank.model.annotation.CheckRequest;
 
-@Component
-@Aspect
 @Slf4j
+@Aspect
+@Component
 public class CheckRequestAspect {
 
     @Value("${id-not-process}")
     private Integer id;
 
-    @Around("allMethodMarkCheckRequestAnnotation(externalInfo)")
-    public Object aroundAllMethodMarkCheckRequestAnnotationAndHaveExternalInfoInArg(ProceedingJoinPoint proceedingJoinPoint,
-                                                                                  ExternalInfo externalInfo) throws Throwable {
-        log.info("CHECK REQUEST: {} with {}", proceedingJoinPoint.getSignature().toShortString(), externalInfo);
-        if (!id.equals(externalInfo.getId())) {
-            log.info("ALLOW REQUEST");
-            return proceedingJoinPoint.proceed();
-        } else {
-            throw new RuntimeException("Decline request;");
+    @Around("@annotation(checkRequest)")
+    public Object aroundCheckRequest(ProceedingJoinPoint pjp, CheckRequest checkRequest) throws Throwable {
+        Object[] args = pjp.getArgs();
+        for (Object arg : args) {
+            if (arg instanceof ExternalInfo externalInfo) {
+                log.info("Checking ExternalInfo with id={}", externalInfo.getId());
+                if (id.equals(externalInfo.getId())) {
+                    log.warn("Request rejected: id {} is not allowed", externalInfo.getId());
+                    throw new RuntimeException("Request rejected: id=" + externalInfo.getId());
+                }
+            }
         }
+        return pjp.proceed();
     }
-
-    @Pointcut("@annotation(ru.iteco.accountbank.model.annotation.CheckRequest) && args(externalInfo, ..)")
-    public void allMethodMarkCheckRequestAnnotation(ExternalInfo externalInfo) {
-    }
-
 }

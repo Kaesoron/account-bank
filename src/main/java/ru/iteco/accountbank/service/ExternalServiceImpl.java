@@ -24,16 +24,22 @@ public class ExternalServiceImpl implements ExternalService {
 
     @CacheResult
     public ExternalInfo getExternalInfo(Integer id) {
+        log.info("🔹 Запрос ExternalInfo с id={}", id);
         ExternalInfo externalInfo = externalInfoMap.get(id);
+
         if (externalInfo == null) {
-            throw new RuntimeException("External info with id: " + id + " not found");
+            log.warn("⚠️  ExternalInfo с id={} не найден!", id);
+            throw new RuntimeException("Не найдено!");
         }
+
+        log.info("✅ Найдено: {}", externalInfo);
         return externalInfo;
     }
 
     @Override
     public void saveExternalInfo(ExternalInfo externalInfo) {
         externalInfoMap.put(externalInfo.getId(), externalInfo);
+        log.info("💾 Добавлено: {}", externalInfo);
     }
 
     @PostConstruct
